@@ -728,7 +728,9 @@ View MailListPanel(ViewportClass viewport, TaskScope mailbox_scope) {
       viewport == ViewportClass::Compact ? MailNavigator{UseNavigation<MailRoute>()} : MailNavigator{};
   const ToastHandle toast = UseToast();
   const MenuHandle filter_menu = UseMenu();
+  const auto filter_anchor = UseViewHandle();
   const MenuHandle action_menu = UseMenu();
+  const auto action_anchor = UseViewHandle();
   const std::shared_ptr<MockMailService> service = UseService<MockMailService>();
   const auto search_task = UseState(std::make_shared<TaskHandle>());
   const std::shared_ptr<TaskHandle> pending_search = search_task.Get();
@@ -860,14 +862,14 @@ View MailListPanel(ViewportClass viewport, TaskScope mailbox_scope) {
           std::move(filter_button_theme),
           IconButton(app::images::filter, filter_tooltip)
               .With(
-                  filter_menu.Anchor(),
+                  filter_anchor,
                   Tooltip(filter_tooltip),
                   Background(theme.colors.surface_container),
                   CornerRadius(9.0F),
                   Frame{.width = 40.0F, .height = 40.0F}
               )
               .OnClick([=] {
-                filter_menu.Show({
+                filter_menu.Show(filter_anchor, {
                     MenuItem(app::strings::filter_all, [navigation] { navigation.filter = MailFilter::All; })
                         .Checked(current_filter == MailFilter::All),
                     MenuItem(app::strings::filter_unread, [navigation] { navigation.filter = MailFilter::Unread; })
@@ -881,14 +883,14 @@ View MailListPanel(ViewportClass viewport, TaskScope mailbox_scope) {
   header_actions.Add(
       IconButton(app::images::more, app::strings::more)
           .With(
-              action_menu.Anchor(),
+              action_anchor,
               Tooltip(app::strings::more),
               Background(theme.colors.surface_container),
               CornerRadius(9.0F),
               Frame{.width = 40.0F, .height = 40.0F}
           )
           .OnClick([=] {
-            action_menu.Show({
+            action_menu.Show(action_anchor, {
                 MenuItem(app::strings::select, [interaction] { interaction.selection_mode = true; }),
                 MenuItem(
                     status.sync.Get().retry_available ? StringVariant(app::strings::retry)

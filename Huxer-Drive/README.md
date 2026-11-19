@@ -69,10 +69,10 @@ Install the current HuxerUI SDK and the target platform toolchain, set `HUXERUI_
 
 ```sh
 huxerui doctor
-huxerui build windows --profile debug
+huxerui build windows --config debug
 huxerui run windows
 huxerui run android --device <device-id>
-huxerui build web --profile debug
+huxerui build web --config debug
 ```
 
 The CLI also accepts `linux`, `macos`, and `ios` with the corresponding toolchain. The six platform host projects live under `platform/`. Android needs its SDK/NDK and JDK; Web needs Emscripten; Apple targets require Xcode on macOS. The iOS host includes the generated Xcode scheme and resource staging scripts.

@@ -43,19 +43,19 @@ Install the HuxerUI SDK and point `HUXERUI_HOME` to its root directory.
 Windows:
 
 ```powershell
-huxerui run windows --profile debug
+huxerui run windows --config debug
 ```
 
 Linux:
 
 ```bash
-huxerui run linux --profile debug
+huxerui run linux --config debug
 ```
 
 macOS:
 
 ```bash
-huxerui run macos --profile debug
+huxerui run macos --config debug
 ```
 
 Windows and Linux produce desktop executables. macOS produces an application bundle.
@@ -63,7 +63,7 @@ Windows and Linux produce desktop executables. macOS produces an application bun
 Android:
 
 ```powershell
-huxerui run android --profile debug
+huxerui run android --config debug
 ```
 
 Dependencies require network access for the first build. Playback of the three

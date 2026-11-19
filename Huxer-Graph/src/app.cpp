@@ -70,8 +70,9 @@ static std::vector<MenuEntry> ProjectEntries(const Context& c) {
 static View ProjectButton() {
   const auto c = UseEnvironment<Context>();
   const auto menu = UseMenu();
+  const auto anchor = UseViewHandle();
   return Button(UseString(app::strings::file_menu) + " ▾")
-      .OnClick([=] { menu.Show(ProjectEntries(c)); }).With(menu.Anchor());
+      .OnClick([=] { menu.Show(anchor, ProjectEntries(c)); }).With(anchor);
 }
 [[huxerui::composable]]
 static View ExamplesSelect(float width = 232, bool single_line = false, std::function<void()> dismiss = {}) {
@@ -141,7 +142,9 @@ static View MobileToolbar(std::function<void()> settings) {
   const auto mode = c.experiment.Get().mode;
   const auto& t = UseTheme();
   const auto modes = UseMenu();
+  const auto mode_anchor = UseViewHandle();
   const auto more = UseMenu();
+  const auto more_anchor = UseViewHandle();
   const auto examples = [=] { c.sheets->Show([=](BottomSheetContext sheet) {
     return ProvideEnvironment(c, Column {
       Row {Label(app::strings::examples, 20, false, true), Spacer(),
@@ -158,20 +161,20 @@ static View MobileToolbar(std::function<void()> settings) {
   ThemeDefinition style; style.Set(button);
   View mode_button = Theme(style, Button(UseString(mode == 0 ? app::strings::functions : app::strings::signals) + " ▾")
       .OnClick([=] {
-        modes.Show({
+        modes.Show(mode_anchor, {
           MenuItem(app::strings::functions, [=] { Change(c, [](auto& e) { e.mode = 0; }, false, false); }).Checked(mode == 0),
           MenuItem(app::strings::signals, [=] { Change(c, [](auto& e) { e.mode = 1; }, false, false); }).Checked(mode == 1),
         });
-      }).With(modes.Anchor()));
+      }).With(mode_anchor));
   return Row {
     mode_button, Spacer(), HistoryActions(),
     Icon(app::images::edit, mode == 0 ? app::strings::expressions : app::strings::signal_controls,
         [=] { ShowEditor(c, c.experiment.Get().mode); }),
     Icon(app::images::more, app::strings::more, [=] {
-      more.Show({MenuItem(app::strings::file_menu, ProjectEntries(c)), MenuItem(app::strings::examples, examples),
+      more.Show(more_anchor, {MenuItem(app::strings::file_menu, ProjectEntries(c)), MenuItem(app::strings::examples, examples),
         MenuItem(app::strings::theme, [=] { Change(c, [](auto& e) { e.dark = !e.dark; }, false, false); }),
         MenuItem(app::strings::settings, settings)});
-    }).With(more.Anchor()),
+    }).With(more_anchor),
   }.With(Frame{.height = 56}, Padding(EdgeInsets::Symmetric(8, 0)), Spacing(2),
       CrossAlign(CrossAxisAlignment::Center), Background(t.colors.surface_container_low));
 }

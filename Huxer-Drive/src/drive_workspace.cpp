@@ -9,6 +9,7 @@ namespace huxer_drive {
 [[huxerui::composable]]
 static View FileMenu(Entry item, bool compact) {
   const auto menu = UseMenu();
+  const auto anchor = UseViewHandle();
   const auto sheets = UseBottomSheet();
   const auto context = UseEnvironment<DriveContext>();
   const auto open = [=] {
@@ -29,9 +30,9 @@ static View FileMenu(Entry item, bool compact) {
     if (compact) { ShowActions(sheets, item.name, std::move(actions)); return; }
     std::vector<MenuEntry> entries;
     for (const auto& action : actions) entries.emplace_back(MenuItem(action.label, action.action));
-    menu.Show(std::move(entries));
+    menu.Show(anchor, std::move(entries));
   };
-  return IconButton(app::images::more, app::strings::more).With(menu.Anchor(),
+  return IconButton(app::images::more, app::strings::more).With(anchor,
       Frame{.width = compact ? 44.0F : 36.0F, .height = compact ? 44.0F : 36.0F}, Enabled(!context.busy.Get())).OnClick(open);
 }
 
@@ -145,6 +146,7 @@ static View FileTile(Entry item, bool grid, bool compact, Area area) {
 static View SortButton(bool compact) {
   const auto context = UseEnvironment<DriveContext>();
   const auto menu = UseMenu();
+  const auto anchor = UseViewHandle();
   const auto sheets = UseBottomSheet();
   const auto open = [=] {
     if (compact) {
@@ -156,15 +158,15 @@ static View SortButton(bool compact) {
       });
       return;
     }
-    menu.Show({MenuItem(app::strings::name, [=] { context.sort = 0; }).Checked(context.sort.Get() == 0),
+    menu.Show(anchor, {MenuItem(app::strings::name, [=] { context.sort = 0; }).Checked(context.sort.Get() == 0),
                MenuItem(app::strings::last_modified, [=] { context.sort = 1; }).Checked(context.sort.Get() == 1),
                MenuItem(app::strings::size, [=] { context.sort = 2; }).Checked(context.sort.Get() == 2),
                MenuItem(app::strings::descending, [=] { context.reverse = !context.reverse.Get(); }).Checked(context.reverse.Get())});
   };
-  if (compact) return IconButton(app::images::sort_both, app::strings::sort).With(menu.Anchor(), Frame{.width = 44, .height = 44}).OnClick(open);
+  if (compact) return IconButton(app::images::sort_both, app::strings::sort).With(Frame{.width = 44, .height = 44}).OnClick(open);
   return ActionButton(app::images::sort_both,
       context.sort.Get() == 0 ? app::strings::name : context.sort.Get() == 1 ? app::strings::last_modified : app::strings::size,
-      open, ActionStyle::Outline, true).With(menu.Anchor());
+      open, ActionStyle::Outline, true).With(anchor);
 }
 
 [[huxerui::composable]]
@@ -185,6 +187,7 @@ static View ViewSwitch(bool compact) {
 static View UploadButton(Id folder, bool floating) {
   const auto context = UseEnvironment<DriveContext>();
   const auto menu = UseMenu();
+  const auto anchor = UseViewHandle();
   const auto sheets = UseBottomSheet();
   const auto open = [=] {
     if (floating) {
@@ -199,14 +202,14 @@ static View UploadButton(Id folder, bool floating) {
         MenuItem(app::strings::upload_files, [=] { Upload(context, folder); }),
         MenuItem(app::strings::new_folder, [=] { RenameDialog(context, 0, folder, true); })};
     if (context.picker->CanOpenDirectories()) items.emplace_back(MenuItem(app::strings::upload_folder, [=] { Upload(context, folder, 0, true); }));
-    menu.Show(std::move(items));
+    menu.Show(anchor, std::move(items));
   };
   if (!floating) return ActionButton(app::images::plus, app::strings::upload, open, ActionStyle::Primary)
-      .With(menu.Anchor(), Frame{.min_width = 124}, Enabled(!context.busy.Get()));
+      .With(anchor, Frame{.min_width = 124}, Enabled(!context.busy.Get()));
   return Row{Glyph(app::images::plus, 27, Color::White())}
       .With(Frame{.width = 56, .height = 56}, MainAlign(MainAxisAlignment::Center), CrossAlign(CrossAxisAlignment::Center),
             Background(UseTheme().colors.primary), CornerRadius(28),
-            Shadow{.color = Color::Rgb(0, 71, 200, 0.2F), .blur_radius = 12}, menu.Anchor(),
+            Shadow{.color = Color::Rgb(0, 71, 200, 0.2F), .blur_radius = 12},
             Enabled(!context.busy.Get()), Focusable{}, Semantics{.role = SemanticRole::Button, .label = app::strings::upload})
       .OnClick(open).On<ViewEvents::KeyDown>([=](const KeyEvent& event) {
         if (event.key == Key::Enter || event.key == Key::Space) { open(); return true; } return false;

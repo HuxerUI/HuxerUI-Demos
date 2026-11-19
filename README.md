@@ -67,24 +67,24 @@ Import, export, and app-owned storage are real and persist across restarts. Clou
 
 ## Quick start
 
-These projects target HuxerUI SDK 0.4.0. Install the SDK and the target platform toolchain. Set `HUXERUI_HOME` to the SDK root and add its `bin` directory to `PATH`.
+These projects target HuxerUI SDK 0.5.0. Install the SDK and the target platform toolchain. Set `HUXERUI_HOME` to the SDK root and add its `bin` directory to `PATH`.
 
 Run commands from the demo you want to explore:
 
 ```sh
 cd Huxer-Mail
 huxerui doctor all
-huxerui run windows --profile debug
+huxerui run windows --config debug
 ```
 
 Replace `Huxer-Mail` with `Huxer-Music`, `Huxer-Graph`, or `Huxer-Drive`. To run on a connected Android device:
 
 ```sh
 huxerui devices android
-huxerui run android --profile debug --device <device-id>
+huxerui run android --config debug --device <device-id>
 ```
 
-Use `huxerui build <platform> --profile debug` to build without launching. The first Music build needs network access to fetch its media-player dependency; the bundled songs play offline afterward.
+Use `huxerui build <platform> --config debug` to build without launching. The first Music build needs network access to fetch its media-player dependency; the bundled songs play offline afterward.
 
 Project READMEs contain target-specific setup, implementation details, and known boundaries.
 

@@ -37,10 +37,10 @@ Compact layouts keep the plots primary and move editing into a scrollable bottom
 Install the HuxerUI SDK and the toolchain for the chosen platform, then run these commands from this directory:
 
 ```sh
-huxerui build windows --profile debug
-huxerui run windows --profile debug
-huxerui build android --profile debug
-huxerui build web --profile debug
+huxerui build windows --config debug
+huxerui run windows --config debug
+huxerui build android --config debug
+huxerui build web --config debug
 ```
 
 For Android, `--java-home <JDK-directory>` can select a JDK explicitly. Serve the generated Web output through HTTP on localhost or HTTPS; opening the HTML through `file://` is insufficient. The first build downloads the pinned numerical dependencies. Normal application use works offline.

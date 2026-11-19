@@ -353,7 +353,9 @@ View Sidebar(AppPage page, std::size_t selected_track, bool playing, State<bool>
              std::function<void(std::size_t)> select_track) {
   const auto catalog = UseEnvironment<MusicContext>().tracks.Get();
   const PopupHandle account_popup = UsePopup();
+  const auto account_anchor = UseViewHandle();
   const MenuHandle user_menu = UseMenu();
+  const auto user_menu_anchor = UseViewHandle();
   const ToastHandle toast = UseToast();
   const WindowHandle window = UseWindow();
   Views tracks;
@@ -372,6 +374,7 @@ View Sidebar(AppPage page, std::size_t selected_track, bool playing, State<bool>
 
   const auto show_account_popup = [=] {
     account_popup.Show(
+        account_anchor,
         [toast](PopupContext context) { return AccountPopup(context, toast); },
         PopupOptions{
             .placement = {AnchorSide::Above, AnchorAlignment::Start},
@@ -383,6 +386,7 @@ View Sidebar(AppPage page, std::size_t selected_track, bool playing, State<bool>
 
   const auto show_user_menu = [=] {
     user_menu.Show(
+        user_menu_anchor,
         {
             MenuItem("Settings", [toast] { toast.Show("Settings are mocked for this UI prototype."); }),
             MenuItem(
@@ -448,7 +452,7 @@ View Sidebar(AppPage page, std::size_t selected_track, bool playing, State<bool>
           }
               .OnClick(show_account_popup)
               .With(
-                  account_popup.Anchor(),
+                  account_anchor,
                   Spacing(10.0F),
                   Grow(),
                   CrossAlign(CrossAxisAlignment::Center),
@@ -466,7 +470,7 @@ View Sidebar(AppPage page, std::size_t selected_track, bool playing, State<bool>
           }
               .OnClick(show_user_menu)
               .With(
-                  user_menu.Anchor(),
+                  user_menu_anchor,
                   Frame{.width = 34.0F, .height = 34.0F},
                   MainAlign(MainAxisAlignment::Center),
                   CrossAlign(CrossAxisAlignment::Center),
@@ -494,8 +498,9 @@ View Sidebar(AppPage page, std::size_t selected_track, bool playing, State<bool>
 View LibraryMenu() {
   const auto music = UseEnvironment<MusicContext>();
   const auto menu = UseMenu();
-  return IconButton(app::images::more, "Library options").With(menu.Anchor()).OnClick([=] {
-    menu.Show({MenuItem("Open local audio", [music] { OpenAudio(music); })
+  const auto anchor = UseViewHandle();
+  return IconButton(app::images::more, "Library options").With(anchor).OnClick([=] {
+    menu.Show(anchor, {MenuItem("Open local audio", [music] { OpenAudio(music); })
         .Enabled(music.ready.Get() && !music.picking.Get())});
   });
 }

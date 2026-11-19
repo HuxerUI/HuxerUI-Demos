@@ -207,6 +207,7 @@ View ReaderView(std::string thread_id, bool compact) {
   const ToastHandle toast = UseToast();
   const DialogHandle dialog = UseDialog();
   const MenuHandle menu = UseMenu();
+  const auto menu_anchor = UseViewHandle();
   const TaskScope reader_tasks = UseTaskScope();
   const File temporary_directory = UseApplication().Directories().temporary_directory;
   const std::shared_ptr<FilePicker> picker = UseService<FilePicker>();
@@ -297,9 +298,9 @@ View ReaderView(std::string thread_id, bool compact) {
   }
   actions.push_back(
       IconButton(app::images::more, app::strings::more)
-          .With(menu.Anchor(), Tooltip(app::strings::reader_actions))
+          .With(menu_anchor, Tooltip(app::strings::reader_actions))
           .OnClick([=] {
-            menu.Show({
+            menu.Show(menu_anchor, {
                 MenuItem(
                     app::images::star,
                     thread->starred ? StringVariant(app::strings::unstar) : StringVariant(app::strings::star),
